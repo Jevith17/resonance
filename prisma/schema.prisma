@@ -31,19 +31,19 @@ model Voice {
 }
 
 model Generation {
-  id              String   @id @default(cuid())
-  orgId           String
-  voiceId         String?
-  text            String
-  voiceName       String
-  r20ObjectKey    String?
-  temperature     Float
-  topP            Float
-  topK            Int
-  repitionPenalty Float
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-  voice           Voice?   @relation(fields: [voiceId], references: [id])
+  id                String   @id @default(cuid())
+  orgId             String
+  voiceId           String?
+  text              String
+  voiceName         String
+  r2ObjectKey       String?
+  temperature       Float
+  topP              Float
+  topK              Int
+  repetitionPenalty Float
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  voice             Voice?   @relation(fields: [voiceId], references: [id])
 
   @@index([orgId])
   @@index([voiceId])
