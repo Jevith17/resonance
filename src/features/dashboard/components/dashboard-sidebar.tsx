@@ -34,6 +34,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { VoiceCreateDialog } from "@/features/voices/components/voice-create-dialog";
 
 interface MenuItem {
   title: string;
@@ -215,6 +216,10 @@ export function DashboardSidebar() {
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>
+    <VoiceCreateDialog
+      open={voiceDialogOpen}
+      onOpenChange={setVoiceDialogOpen}
+    />
     </>
   );
 }

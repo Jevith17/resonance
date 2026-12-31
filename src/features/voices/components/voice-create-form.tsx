@@ -251,12 +251,14 @@ interface VoiceCreateFormProps {
   scrollable?: boolean;
   footer?: (submit: React.ReactNode) => React.ReactNode;
   onError?: (message: string) => void;
+  onSuccess?: () => void;
 };
 
 export function VoiceCreateForm({
   scrollable,
   footer,
   onError,
+  onSuccess,
 }: VoiceCreateFormProps) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -287,7 +289,7 @@ export function VoiceCreateForm({
       const response = 
         await fetch(`/api/voices/create?${params.toString()}`, {
           method: "POST",
-          headers: { "Content-Type": file.type },
+          headers: { "Content-Type": file.type || "audio/wav" },
           body: file,
         });
 
@@ -326,6 +328,7 @@ export function VoiceCreateForm({
           queryKey: trpc.voices.getAll.queryKey(),
         });
         form.reset();
+        onSuccess?.();
       } catch (error) {
         const message =
           error instanceof Error ? error.message : "Failed to create voice";

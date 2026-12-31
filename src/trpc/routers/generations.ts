@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/node";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { chatterbox } from "@/lib/chatterbox-client";
+import { generateSpeech } from "@/lib/tts-client";
 import { prisma } from "@/lib/db";
 import { uploadAudio } from "@/lib/r2";
 import { TEXT_MAX_LENGTH } from "@/features/text-to-speech/data/constants";
@@ -83,40 +83,38 @@ export const generationsRouter = createTRPCRouter({
         });
       }
 
-      const { data, error } = await chatterbox.POST("/generate", {
-        body: {
-          prompt: input.text,
-          voice_key: voice.r2ObjectKey,
-          temperature: input.temperature,
-          top_p: input.topP,
-          top_k: input.topK,
-          repetition_penalty: input.repetitionPenalty,
-          norm_loudness: true,
-        },
-        parseAs: "arrayBuffer",
-      });
-
       Sentry.logger.info("Generation started", {
         orgId: ctx.orgId,
         voiceId: input.voiceId,
         textLength: input.text.length,
       });
 
-      if (error) {
+      let buffer: Buffer;
+      try {
+        buffer = await generateSpeech({
+          text: input.text,
+          voiceKey: voice.r2ObjectKey,
+          temperature: input.temperature,
+          topP: input.topP,
+          topK: input.topK,
+          repetitionPenalty: input.repetitionPenalty,
+          normLoudness: true,
+        });
+      } catch (err) {
+        Sentry.captureException(err);
+        Sentry.logger.info("Generation failed", {
+          orgId: ctx.orgId,
+          voiceId: input.voiceId,
+        });
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
-          message: "Failed to generate audio",
+          message:
+            err instanceof Error
+              ? err.message
+              : "Failed to generate audio",
         });
       }
 
-      if (!(data instanceof ArrayBuffer)) {
-        throw new TRPCError({
-          code: "INTERNAL_SERVER_ERROR",
-          message: "Invalid audio response",
-        });
-      }
-
-      const buffer = Buffer.from(data);
       let generationId: string | null = null;
       let r2ObjectKey: string | null = null;
 

@@ -48,6 +48,11 @@ export function useWaveSurfer({
 
     let destroyed = false;
 
+    setIsReady(false);
+    setIsPlaying(false);
+    setCurrentTime(0);
+    setDuration(0);
+
     const ws = WaveSurfer.create({
       container: containerRef.current,
       waveColor: "#96999D", // matches --muted-foreground
@@ -65,6 +70,7 @@ export function useWaveSurfer({
     wavesurferRef.current = ws;
 
     ws.on("ready", () => {
+      if (destroyed) return;
       setIsReady(true);
       setDuration(ws.getDuration());
 
@@ -104,16 +110,22 @@ export function useWaveSurfer({
     const ws = wavesurferRef.current;
     if (!ws) return;
 
-    const newTime = Math.min(ws.getCurrentTime() + seconds, ws.getDuration());
-    ws.seekTo(newTime / ws.getDuration());
+    const total = ws.getDuration();
+    if (!total || !Number.isFinite(total)) return;
+
+    const newTime = Math.min(ws.getCurrentTime() + seconds, total);
+    ws.seekTo(newTime / total);
   }, []);
 
   const seekBackward = useCallback((seconds = 5) => {
     const ws = wavesurferRef.current;
     if (!ws) return;
 
+    const total = ws.getDuration();
+    if (!total || !Number.isFinite(total)) return;
+
     const newTime = Math.max(ws.getCurrentTime() - seconds, 0);
-    ws.seekTo(newTime / ws.getDuration());
+    ws.seekTo(newTime / total);
   }, []);
 
   return {

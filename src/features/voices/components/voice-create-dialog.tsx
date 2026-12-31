@@ -49,6 +49,7 @@ export function VoiceCreateDialog({
           </DrawerHeader>
           <VoiceCreateForm
             scrollable
+            onSuccess={() => onOpenChange?.(false)}
             footer={(submit) => (
               <DrawerFooter>
                 {submit}
@@ -73,7 +74,7 @@ export function VoiceCreateDialog({
             Upload or record an audio sample to add a new voice to your library.
           </DialogDescription>
         </DialogHeader>
-        <VoiceCreateForm />
+        <VoiceCreateForm onSuccess={() => onOpenChange?.(false)} />
       </DialogContent>
     </Dialog>
   );

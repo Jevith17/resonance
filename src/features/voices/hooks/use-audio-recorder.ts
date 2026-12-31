@@ -142,6 +142,12 @@ export function useAudioRecorder() {
     setError(null);
   }, [cleanup]);
 
+  useEffect(() => {
+    return () => {
+      cleanup();
+    };
+  }, [cleanup]);
+
   return {
     isRecording,
     elapsedTime,
